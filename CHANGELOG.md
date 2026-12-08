@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0-rc.1
+## 1.0.0
 
 ### Breaking changes from 0.2.2
 
@@ -24,11 +24,16 @@
 - Document application-owned rate limits, scheduling, and retries; no automatic retries or throttling are added.
 - Read credentials from the environment in the example.
 
-### Release status
+### Validation
 
-This is a candidate for integration testing, not a live-service certification.
-No authenticated API verification has been performed. This candidate targets
-the breaking 1.0.0 release; it has not been published.
+Promoted from 1.0.0-rc.1 without runtime behavior changes. The 29 offline tests
+pass on Node.js 22, 24, and 26. Package installation and CommonJS/ESM imports
+are verified. Authenticated API verification remains outstanding.
+
+## 1.0.0-rc.1
+
+Initial candidate for the breaking 1.0.0 release, with the API fixes, updated
+tooling, offline tests, and MIT license described above.
 
 ## 0.2.2
 

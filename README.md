@@ -2,16 +2,16 @@
 
 Create customers, invoices, and credits through the [Fattura24 API](https://www.fattura24.com/api/introduzione/).
 
-## Release candidate
+## Installation
 
-Version **1.0.0-rc.1** requires **Node.js 22.13 or newer**. It targets the documented
+Version **1.0.0** requires **Node.js 22.13 or newer**. It targets the documented
 API v0.3.3, whose URL remains `/api/v0.3`.
 See [CHANGELOG.md](CHANGELOG.md) for migration changes from 0.2.2.
 
-To try a locally built release candidate:
+Install the stable release:
 
 ```sh
-npm install ./fattura24-1.0.0-rc.1.tgz
+npm install fattura24@1.0.0
 ```
 
 ## Create a client
@@ -170,7 +170,7 @@ npm pack
 
 Tests use mocked HTTPS responses and never require credentials. `npm run build`
 copies CommonJS source into `lib/`; Babel is no longer needed. `npm pack` runs
-lint and tests before producing the candidate tarball. For an explicit live key
+lint and tests before producing the package tarball. For an explicit live key
 check, set `FATTURA24_API_KEY` locally, build, and run `node example/test-key.js`.
 
 ## License
