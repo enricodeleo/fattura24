@@ -2,7 +2,7 @@
  * Routes
  * An object containing all the default routes to Fattura24's api.
  */
-const routes = {
+const routes = Object.freeze({
   testKey: 'TestKey',
   saveCustomer: 'SaveCustomer',
   saveDocument: 'SaveDocument',
@@ -12,6 +12,6 @@ const routes = {
   getNumerator: 'GetNumerator',
   getProduct: 'GetProduct',
   saveItem: 'SaveItem',
-};
+});
 
-export { routes };
+module.exports = { routes };

@@ -1,13 +1,17 @@
 {
   "name": "fattura24",
-  "version": "0.2.2",
+  "version": "1.0.0-rc.1",
   "description": "Fattura24 nodejs SDK",
   "main": "./lib/fattura24.js",
   "scripts": {
-    "clean": "rimraf lib",
-    "lint": "eslint src",
-    "build": "cross-env BABEL_ENV=commonjs babel src --out-dir lib",
-    "prepublish": "npm run clean && npm run lint && npm run build"
+    "clean": "node scripts/build.js --clean",
+    "build": "node scripts/build.js",
+    "lint": "eslint .",
+    "test": "npm run build && node --test test/*.test.js",
+    "test:coverage": "npm run build && node --test --experimental-test-coverage --test-coverage-include=\"lib/**/*.js\" test/*.test.js",
+    "prepack": "npm run lint && npm test",
+    "prepublishOnly": "npm run lint && npm test",
+    "verify:package": "npm run build && node scripts/verify-package.js"
   },
   "keywords": [
     "sdk",
@@ -21,19 +25,30 @@
     "name": "Enrico Deleo",
     "url": "http://enricodeleo.com"
   },
-  "license": "CC BY-NC",
+  "license": "MIT",
   "homepage": "https://fattura24.com",
   "devDependencies": {
-    "babel-cli": "^6.26.0",
-    "babel-eslint": "^8.2.6",
-    "babel-preset-env": "^1.7.0",
-    "cross-env": "^5.2.0",
-    "eslint": "^4.9.0",
-    "eslint-config-airbnb-base": "^12.1.0",
-    "eslint-plugin-import": "^2.16.0",
-    "rimraf": "^2.6.3"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0"
   },
   "dependencies": {
-    "xml-js": "^1.6.9"
+    "xml-js": "^1.6.11",
+    "sax": "^1.6.1"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "files": [
+    "lib/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/enricodeleo/fattura24.git"
+  },
+  "bugs": {
+    "url": "https://github.com/enricodeleo/fattura24/issues"
   }
 }

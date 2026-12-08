@@ -1,161 +1,188 @@
 # Fattura24 Node.js SDK
 
-💻 Interact programmatically with 📃[Fattura24](https://www.fattura24.com) APIs with node.js.
+Create customers, invoices, and credits through the [Fattura24 API](https://www.fattura24.com/api/introduzione/).
 
-## Offically recognized by Fattura24
-[Original post](https://www.fattura24.com/node-js-modulo-fatturazione/)
+## Release candidate
 
-## You don't have a Fattura24 account, yet?
+Version **1.0.0-rc.1** requires **Node.js 22.13 or newer**. It targets the documented
+API v0.3.3, whose URL remains `/api/v0.3`.
+See [CHANGELOG.md](CHANGELOG.md) for migration changes from 0.2.2.
 
-[![Fattura24](http://www.fattura24.com/banner/fattura24_640x200.jpg)](http://www.fattura24.com/?src=ab80977)
+To try a locally built release candidate:
 
-## Usage
-This module exposes an object you can interact to with all the supported methods of Fattura24's api.
+```sh
+npm install ./fattura24-1.0.0-rc.1.tgz
+```
 
-### Create a new customer
+## Create a client
 
 ```js
-var fattura24 = new Fattura24({ apiKey: 'weejeighaGushuz7Megeisheij6oogh3' });
+const { Fattura24 } = require('fattura24');
 
-fattura24.saveCustomer({
-    CustomerName: 'MARIO ROSSI',
-    CustomerAddress: 'Via Alberti 8',
-    CustomerPostcode: '06122',
-    CustomerCity: 'Perugia',
-    CustomerProvince: 'PG',
-    CustomerCountry: '',
-    CustomerFiscalCode: 'MARROS66C44G217W',
-    CustomerVatCode: '03912377542',
-    CustomerCellPhone: '335123456789',
-    CustomerEmail: 'info@rossi.it'
-}).then(function( customer ) {
-    console.log( customer );
-}).catch(function( error ) {
-    console.error( error );
+const api = new Fattura24({
+  apiKey: process.env.FATTURA24_API_KEY,
+  timeout: 30_000,
 });
 ```
 
+ES modules can use `import { Fattura24 } from 'fattura24'`.
+The optional `version` setting defaults to `'0.3'`; it is the URL version, not
+`'0.3.3'`. `timeout` limits the entire request in milliseconds; `0` disables it.
+Store credentials outside source control.
 
-#### Create a new customer with special chars
+## Create or update a customer
 
-In case of special chars, like the ampersand (&) Fattura24 requires to escape them in an XML cdata.
-One way to do it is to pass a subobject with the _cdata field to the properties.
+The snippets below use `await` inside an async function or an ES module.
 
-Right now the project automatically converts the _cdata returning from the xml, but doesn't autoconvert properties while
-sending them, therefore it's advised to add the _cdata in all needed fields.
-
-Example:
 ```js
-var fattura24 = new Fattura24({ apiKey: 'weejeighaGushuz7Megeisheij6oogh3' });
-
-fattura24.saveCustomer({
-    CustomerName: { _cdata: 'MARIO ROSSI & Figli' },
-    CustomerAddress: { _cdata: 'Via Alberti 8' },
-    CustomerPostcode: '06122',
-    CustomerCity: 'Perugia',
-    CustomerProvince: 'PG',
-    CustomerCountry: '',
-    CustomerFiscalCode: 'MARROS66C44G217W',
-    CustomerVatCode: '03912377542',
-    CustomerCellPhone: '335123456789',
-    CustomerEmail: 'info@rossi.it'
-}).then(function( customer ) {
-    console.log( customer );
-}).catch(function( error ) {
-    console.error( error );
+const customer = await api.saveCustomer({
+  CustomerName: { _cdata: 'Mario Rossi & Figli' },
+  CustomerAddress: 'Via Alberti 8',
+  CustomerPostcode: '06122',
+  CustomerCity: 'Perugia',
+  CustomerProvince: 'PG',
+  CustomerCountry: 'IT',
+  CustomerVatCode: 'YOUR_CUSTOMER_VAT_NUMBER',
+  CustomerEmail: 'customer@example.com',
 });
 ```
 
-### Create a new invoice
+Use `_cdata` for CDATA fields. Ordinary string values are XML-escaped. Existing
+contacts can be updated by this operation; see the
+[customer matching rules](https://www.fattura24.com/api/crea-contatto/).
+
+## Create an electronic invoice
+
+Adapt the customer details, tax treatment, and amounts to your transaction.
+Represent multiple lines as an array under `Rows.Row`, not an array of `Rows`.
 
 ```js
-var fattura24 = new Fattura24({ apiKey: 'weejeighaGushuz7Megeisheij6oogh3' });
-
-fattura24.saveDocument({
-  TotalWithoutTax: 29.10,
-  VatAmount: 0,
+const invoice = await api.saveDocument({
   DocumentType: 'FE',
+  CustomerName: 'Example Customer',
+  CustomerAddress: 'Via Roma 1',
+  CustomerPostcode: '00100',
+  CustomerCity: 'Roma',
+  CustomerProvince: 'RM',
+  CustomerCountry: 'IT',
+  CustomerVatCode: 'YOUR_CUSTOMER_VAT_NUMBER',
+  FeDestinationCode: 'CUSTOMER_RECIPIENT_CODE',
+  FePaymentCode: 'MP05',
+  TotalWithoutTax: '100.00',
+  VatAmount: '22.00',
+  Total: '122.00',
   SendEmail: false,
-  FeVatNature: 'N4',
-  Object: 'Handmade products export',
-  Total: 29.10,
-  Payments: {
-    Payment: {
-      Date: '2018-12-14',
-      Paid: true,
-      Amount: 29.10
-    }
-  },
-  CustomerName: 'John Doe',
-  CustomerAddress: '29, 5th Avenue',
-  CustomerPostcode: 'AA12345',
-  CustomerCity: 'NYC',
-  CustomerCountry: 'USA',
-  CustomerCellPhone: '+15551234567',
-  CustomerEmail: 'mail@example.com',
-  FootNotes: 'Grazie per aver acquistato da noi',
-  Rows: [
-    {
-      Row: {
-        Code: '001',
-        Description: 'Wooden Chair',
-        Price: 29.10,
-        VatCode: 0,
-        VatDescription: '0%',
-        Qty: 1
+  Rows: {
+    Row: [
+      {
+        Description: 'Service',
+        Qty: '1',
+        Price: '100.00',
+        VatCode: '22',
+        VatDescription: '22%',
       },
-    },
-  ],
-})
-.then(console.log)
-.catch(console.log);
+    ],
+  },
+});
+
+console.log(invoice.docId);
 ```
+
+For zero-VAT lines, put the applicable `FeVatNature` **inside each `Row`**.
+Use decimal strings such as `'100.00'` to preserve the documented numeric format,
+`YYYY-MM-DD` dates, and `true`/`false` booleans. The SDK serializes fields but does
+not validate invoice totals or tax rules.
+
+Electronic invoices are created in Fattura24; **submission to SdI is manual**.
+`SendEmail` is ignored for electronic invoices. Electronic credit notes use
+`DocumentType: 'FE'` and `FeDocType: 'TD04'`; this differs from `saveItem`, which
+creates unbilled credits. See the [official invoice guide](https://www.fattura24.com/api/crea-fattura-elettronica/).
+
+## Download a PDF
+
+```js
+const { writeFile } = require('node:fs/promises');
+const pdf = await api.getFile(invoice.docId);
+await writeFile('invoice.pdf', pdf);
+```
+
+`getFile` accepts a nonblank string or positive safe integer ID and returns a
+`Buffer`. Other methods return parsed XML objects without the outer `root`.
+Scalar values remain strings, repeated elements become arrays, and empty elements
+become `''`.
 
 ## Methods
-This module reflects **API version v0.3.3** methods. Further details are available on [official documentation](https://www.fattura24.com/api-documentazione/).
 
-|Method   |Purpose   |
-|---|---|
-|testKey   |Verify that the ApiKey is valid   |
-|saveCustomer   |Create a new customer   |
-|saveDocument   |Create a document   |
-|getFile   |Retrieve a document as PDF   |
-|getTemplate   |Get a list of available custom document templates   |
-|getPdc   |Get the chart of accounts   |
-|getNumerator   |Get accounting branches   |
-|getProduct   |Get a product or a service   |
-|saveItem   |Create a credit   |
+| Method | Input | Result or purpose |
+| --- | --- | --- |
+| `testKey()` | None | Validate the key; success `returnCode` is `'1'` |
+| `saveCustomer(data)` | Customer object | Create or update a contact |
+| `saveDocument(data)` | Document object | Create a document; success code `'0'` |
+| `saveItem(data)` | Credit object | Create an unbilled credit |
+| `getFile(docId)` | String or number | Download a PDF as `Buffer` |
+| `getTemplate()` | None | Retrieve document templates |
+| `getNumerator()` | None | Retrieve accounting branches |
+| `getProduct()` | None | Retrieve product/service information |
+| `getPdc()` | None | Legacy chart-of-accounts endpoint |
 
-## CHANGELOG
-#### v0.2.1 - 31/01/2019
-Fix for non-xml parameters such as in /getFile and /GetProduct
+`getPdc()` and `getProduct(code, category)` remain available for compatibility,
+but their contracts are not fully described in the current
+[reference](https://www.fattura24.com/api/tipologiche/). Verify these legacy calls
+against your account before depending on them. `testKey()` is for validating a
+key, not a periodic health check.
 
-#### v0.2.0 - 30/01/2019
-Support for <![CDATA[ fields
+## Errors and application responsibilities
 
-#### v0.1.3 - 21/12/2018
-[New License](https://creativecommons.org/licenses/by-nc/4.0/) added.
+```js
+try {
+  await api.testKey();
+} catch (error) {
+  console.error(error.code, error.message);
+}
+```
 
-#### v0.1.2 - 14/12/2018
-Update README.
+SDK errors are instances of the exported `Fattura24Error`. Error codes are
+`ERR_FATTURA24_ARGUMENT`, `ERR_FATTURA24_HTTP`, `ERR_FATTURA24_API`,
+`ERR_FATTURA24_RESPONSE`, `ERR_FATTURA24_ABORTED`, and `ERR_FATTURA24_TIMEOUT`.
+HTTP errors include `statusCode`; API errors include `returnCode` and
+`description`. Request-related SDK errors include `endpoint`. Constructor
+validation throws `TypeError`; native network errors retain their Node.js codes.
+API error descriptions may contain server-provided business information, so
+choose what to log. The configured API key is redacted from API descriptions.
 
-#### v0.1.0 - 14/12/2018
-Update dependencies with security fixes.
+**Rate limiting and scheduling belong to your application.** Fattura24 documents
+30 calls/minute, 200/hour, and 500 over the last 24 hours, with no concurrent
+calls. Coordinate these limits across clients and processes sharing an account.
+The SDK provides no queue, throttling, or automatic retries. A timeout does not
+prove that a document was not created; check its status before retrying a write.
+See [API limits and formats](https://www.fattura24.com/api/introduzione/).
 
-#### v0.0.7 - 25/03/2018
-Do not throw error when unknown method is invoked.
+## Development
 
-#### v0.0.6 - 25/03/2018
-Fixed an issue with npm publication.
+```sh
+npm ci
+npm run lint
+npm test
+npm run test:coverage
+npm run verify:package
+npm pack
+```
 
-#### v0.0.5 - 25/03/2018
-Transpile es6 to es5 for wider nodejs compatibility (babel targeted to 4.0.0).
+Tests use mocked HTTPS responses and never require credentials. `npm run build`
+copies CommonJS source into `lib/`; Babel is no longer needed. `npm pack` runs
+lint and tests before producing the candidate tarball. For an explicit live key
+check, set `FATTURA24_API_KEY` locally, build, and run `node example/test-key.js`.
 
-#### v0.0.2 - 22/03/2018
-Initial release.
+## License
+
+MIT. See [LICENSE.md](LICENSE.md) for the full terms.
+
+The 1.0.0 release line uses MIT; earlier releases retain their original license terms.
 
 ## Author
+
 [Enrico Deleo](https://enricodeleo.com/)
 
 ## Contributors
+
 [Andrea Grassi](http://andreagrassi.me/)
